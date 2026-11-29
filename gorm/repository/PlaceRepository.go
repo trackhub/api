@@ -36,6 +36,22 @@ func (r *PlaceRepository) GetBySlugOrId(ctx context.Context, id string) (*gormMo
 	return &place, nil
 }
 
+func (r *PlaceRepository) FindAllNearTrack(ctx context.Context, track *gormModel.Track, allowedTolerance float64) ([]gormModel.Place, error) {
+	var places []gormModel.Place
+
+	q := r.db.WithContext(ctx).
+		Model(&gormModel.Place{}).
+		Preload("Images").
+		Where("lat <= ?", track.PointNorthEastLat+allowedTolerance).
+		Where("lat >= ?", track.PointSouthWestLat-allowedTolerance).
+		Where("lng <= ?", track.PointNorthEastLng+allowedTolerance).
+		Where("lng >= ?", track.PointSouthWestLng-allowedTolerance)
+
+	tx := q.Find(&places)
+
+	return places, tx.Error
+}
+
 func (r *PlaceRepository) FindAllPublicNotInId(ctx context.Context, ids []string, limit int, neLat, swLat, neLon, swLon float64) ([]gormModel.Place, error) {
 	var places []gormModel.Place
 

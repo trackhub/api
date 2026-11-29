@@ -165,6 +165,34 @@ func (r *queryResolver) ListPlaces(ctx context.Context, skipPlaces []string, neL
 	return result, nil
 }
 
+// ListPlacesNearTrack is the resolver for the listPlacesNearTrack field.
+func (r *queryResolver) ListPlacesNearTrack(ctx context.Context, trackID string, locale *model.Locale) ([]*model.Place, error) {
+	places := make([]*model.Place, 0, 10)
+
+	track, err := r.TrackRepository().GetBySlugOrId(ctx, trackID)
+	if err != nil {
+		log.Println("Unalbe to fetch track", err)
+		return nil, errors.New("Unable to fetch track")
+	}
+
+	gormPlaces, err := r.PlaceRepository().FindAllNearTrack(ctx, track, 0.02)
+	if err != nil {
+		log.Println("Unalbe to fetch places", err)
+		return nil, errors.New("Unable to fetch places")
+	}
+
+	for _, gormPlace := range gormPlaces {
+		place := r.PlaceMapper().GormToGraph(&gormPlace, locale)
+
+		places = append(
+			places,
+			place,
+		)
+	}
+
+	return places, nil
+}
+
 // Query returns generated.QueryResolver implementation.
 func (r *Resolver) Query() generated.QueryResolver { return &queryResolver{r} }
 
