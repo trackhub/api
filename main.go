@@ -1,17 +1,21 @@
 package main
 
 import (
+	"context"
 	"log"
 	"os"
+	"time"
 
 	"github.com/99designs/gqlgen/graphql/handler"
 	"github.com/99designs/gqlgen/graphql/playground"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
+	"go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin"
 
 	"github.com/trackhub/api/graph"
 	"github.com/trackhub/api/graph/generated"
+	"github.com/trackhub/api/telemetry"
 )
 
 // Defining the Graphql handler
@@ -50,7 +54,25 @@ func playgroundHandler() gin.HandlerFunc {
 func main() {
 	godotenv.Load()
 
+	serviceName := os.Getenv("OTEL_SERVICE_NAME")
+	if serviceName == "" {
+		serviceName = "trackhub-api"
+	}
+	shutdownTelemetry, err := telemetry.Init(context.Background(), serviceName)
+	if err != nil {
+		log.Printf("OpenTelemetry is unavailable; continuing without tracing: %v", err)
+	} else {
+		defer func() {
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			if err := shutdownTelemetry(ctx); err != nil {
+				log.Printf("unable to shut down OpenTelemetry: %v", err)
+			}
+		}()
+	}
+
 	r := gin.Default()
+	r.Use(otelgin.Middleware(serviceName))
 
 	corsConfig := cors.DefaultConfig()
 	corsConfig.AllowAllOrigins = true
