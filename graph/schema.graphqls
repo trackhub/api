@@ -61,6 +61,11 @@ type Query {
     swLon: Float!
     locale: Locale
   ): PlaceListResult!
+
+  listPlacesNearTrack(
+    trackId: String!
+    locale: Locale
+  ): [Place!]
 }
 
 type Place {
