@@ -6,10 +6,12 @@ package graph
 
 import (
 	"fmt"
+	"log"
 
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
+	"gorm.io/plugin/opentelemetry/tracing"
 
 	"github.com/trackhub/api/gorm/repository"
 	"github.com/trackhub/api/service/mapper"
@@ -54,6 +56,9 @@ func InitDB(user string, pass string, database string, host string) *gorm.DB {
 
 	if err != nil {
 		panic("unable to connect to db")
+	}
+	if err := db.Use(tracing.NewPlugin(tracing.WithoutMetrics(), tracing.WithoutQueryVariables())); err != nil {
+		log.Printf("unable to initialize database tracing; continuing without tracing: %v", err)
 	}
 
 	return db
