@@ -8,21 +8,29 @@ import (
 )
 
 var Track = struct {
-	ID              field.String
-	NameEn          field.String
-	NameBg          field.String
-	Slug            field.String
-	Type            field.Number[int]
-	TrackVersions   field.Slice[model.TrackVersion]
-	OptimizedPoints field.Slice[model.OptimizedPoint]
+	ID                field.String
+	NameEn            field.String
+	NameBg            field.String
+	Slug              field.String
+	Type              field.Number[int]
+	PointNorthEastLat field.Number[float64]
+	PointSouthWestLat field.Number[float64]
+	PointNorthEastLng field.Number[float64]
+	PointSouthWestLng field.Number[float64]
+	TrackVersions     field.Slice[model.TrackVersion]
+	OptimizedPoints   field.Slice[model.OptimizedPoint]
 }{
-	ID:              field.String{}.WithColumn("id"),
-	NameEn:          field.String{}.WithColumn("name_en"),
-	NameBg:          field.String{}.WithColumn("name_bg"),
-	Slug:            field.String{}.WithColumn("slug"),
-	Type:            field.Number[int]{}.WithColumn("type"),
-	TrackVersions:   field.Slice[model.TrackVersion]{}.WithName("TrackVersions"),
-	OptimizedPoints: field.Slice[model.OptimizedPoint]{}.WithName("OptimizedPoints"),
+	ID:                field.String{}.WithColumn("id"),
+	NameEn:            field.String{}.WithColumn("name_en"),
+	NameBg:            field.String{}.WithColumn("name_bg"),
+	Slug:              field.String{}.WithColumn("slug"),
+	Type:              field.Number[int]{}.WithColumn("type"),
+	PointNorthEastLat: field.Number[float64]{}.WithColumn("point_north_east_lat"),
+	PointSouthWestLat: field.Number[float64]{}.WithColumn("point_south_west_lat"),
+	PointNorthEastLng: field.Number[float64]{}.WithColumn("point_north_east_lng"),
+	PointSouthWestLng: field.Number[float64]{}.WithColumn("point_south_west_lng"),
+	TrackVersions:     field.Slice[model.TrackVersion]{}.WithName("TrackVersions"),
+	OptimizedPoints:   field.Slice[model.OptimizedPoint]{}.WithName("OptimizedPoints"),
 }
 
 var OptimizedPoint = struct {

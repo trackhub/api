@@ -71,12 +71,13 @@ type ComplexityRoot struct {
 	}
 
 	Query struct {
-		LatestTrackImages func(childComplexity int) int
-		LatestTracks      func(childComplexity int, typeArg int, locale *model.Locale) int
-		ListPlaces        func(childComplexity int, skipPlaces []string, neLat float64, swLat float64, neLon float64, swLon float64, locale *model.Locale) int
-		ListTracks        func(childComplexity int, skipTracks []string, neLat float64, swLat float64, neLon float64, swLon float64, locale *model.Locale) int
-		Place             func(childComplexity int, idOrSlug string, locale *model.Locale) int
-		Track             func(childComplexity int, idOrSlug string, locale *model.Locale) int
+		LatestTrackImages   func(childComplexity int) int
+		LatestTracks        func(childComplexity int, typeArg int, locale *model.Locale) int
+		ListPlaces          func(childComplexity int, skipPlaces []string, neLat float64, swLat float64, neLon float64, swLon float64, locale *model.Locale) int
+		ListPlacesNearTrack func(childComplexity int, trackID string, locale *model.Locale) int
+		ListTracks          func(childComplexity int, skipTracks []string, neLat float64, swLat float64, neLon float64, swLon float64, locale *model.Locale) int
+		Place               func(childComplexity int, idOrSlug string, locale *model.Locale) int
+		Track               func(childComplexity int, idOrSlug string, locale *model.Locale) int
 	}
 
 	Track struct {
@@ -121,6 +122,7 @@ type QueryResolver interface {
 	LatestTrackImages(ctx context.Context) ([]*model.TrackImage, error)
 	Place(ctx context.Context, idOrSlug string, locale *model.Locale) (*model.Place, error)
 	ListPlaces(ctx context.Context, skipPlaces []string, neLat float64, swLat float64, neLon float64, swLon float64, locale *model.Locale) (*model.PlaceListResult, error)
+	ListPlacesNearTrack(ctx context.Context, trackID string, locale *model.Locale) ([]*model.Place, error)
 }
 
 // endregion ************************** generated!.gotpl **************************
@@ -300,6 +302,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.ListPlaces(childComplexity, args["skipPlaces"].([]string), args["neLat"].(float64), args["swLat"].(float64), args["neLon"].(float64), args["swLon"].(float64), args["locale"].(*model.Locale)), true
+	case "Query.listPlacesNearTrack":
+		if e.ComplexityRoot.Query.ListPlacesNearTrack == nil {
+			break
+		}
+
+		args, err := ec.field_Query_listPlacesNearTrack_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.ListPlacesNearTrack(childComplexity, args["trackId"].(string), args["locale"].(*model.Locale)), true
 	case "Query.listTracks":
 		if e.ComplexityRoot.Query.ListTracks == nil {
 			break
@@ -561,6 +574,11 @@ type Query {
     swLon: Float!
     locale: Locale
   ): PlaceListResult!
+
+  listPlacesNearTrack(
+    trackId: String!
+    locale: Locale
+  ): [Place!]
 }
 
 type Place {
@@ -859,6 +877,28 @@ func (ec *executionContext) field_Query_latestTracks_args(ctx context.Context, r
 		return nil, err
 	}
 	args["type"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "locale",
+		func(ctx context.Context, v any) (*model.Locale, error) {
+			return ec.unmarshalOLocale2ᚖgithubᚗcomᚋtrackhubᚋapiᚋgraphᚋmodelᚐLocale(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["locale"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_listPlacesNearTrack_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "trackId",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["trackId"] = arg0
 	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "locale",
 		func(ctx context.Context, v any) (*model.Locale, error) {
 			return ec.unmarshalOLocale2ᚖgithubᚗcomᚋtrackhubᚋapiᚋgraphᚋmodelᚐLocale(ctx, v)
@@ -1843,6 +1883,50 @@ func (ec *executionContext) fieldContext_Query_listPlaces(ctx context.Context, f
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
 	if fc.Args, err = ec.field_Query_listPlaces_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_listPlacesNearTrack(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_listPlacesNearTrack(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Query().ListPlacesNearTrack(ctx, fc.Args["trackId"].(string), fc.Args["locale"].(*model.Locale))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.Place) graphql.Marshaler {
+			return ec.marshalOPlace2ᚕᚖgithubᚗcomᚋtrackhubᚋapiᚋgraphᚋmodelᚐPlaceᚄ(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Query_listPlacesNearTrack(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Place(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_listPlacesNearTrack_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
@@ -3687,6 +3771,12 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 				func(ctx context.Context) graphql.Marshaler {
 					return ec._Query_listPlaces(ctx, field)
 				})
+		case "listPlacesNearTrack":
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, false,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_listPlacesNearTrack(ctx, field)
+				})
 		case "__type":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Query___type(ctx, field)
@@ -4689,6 +4779,25 @@ func (ec *executionContext) marshalOLocale2ᚖgithubᚗcomᚋtrackhubᚋapiᚋgr
 		return graphql.Null
 	}
 	return v
+}
+
+func (ec *executionContext) marshalOPlace2ᚕᚖgithubᚗcomᚋtrackhubᚋapiᚋgraphᚋmodelᚐPlaceᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Place) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNPlace2ᚖgithubᚗcomᚋtrackhubᚋapiᚋgraphᚋmodelᚐPlace(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
 }
 
 func (ec *executionContext) marshalOPoint2ᚕᚕᚖgithubᚗcomᚋtrackhubᚋapiᚋgraphᚋmodelᚐPoint(ctx context.Context, sel ast.SelectionSet, v [][]*model.Point) graphql.Marshaler {
