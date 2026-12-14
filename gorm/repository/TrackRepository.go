@@ -24,7 +24,7 @@ func (r *TrackRepository) generateQuery(ctx context.Context) *gorm.DB {
 			return db.Order("`order` ASC")
 		}).
 		Preload("OptimizedPoints", func(db *gorm.DB) *gorm.DB {
-			return db.Order("`order` ASC")
+			return db.Order("version_index ASC, `order` ASC")
 		})
 }
 
