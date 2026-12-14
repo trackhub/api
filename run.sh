@@ -21,7 +21,7 @@ if [[ "$1" == "prod" ]]; then
 else
   if [[ "$1" == "dev" ]]; then
     docker compose -p track -f docker-compose.yml -f docker-compose-dev.yml build
-    docker compose -p track -f docker-compose.yml -f docker-compose-dev.yml up
+    docker compose -p track -f docker-compose.yml -f docker-compose-dev.yml $2 up
   else
     echo "unknown env"
     exit 1
