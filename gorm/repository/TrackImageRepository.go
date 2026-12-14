@@ -20,12 +20,13 @@ func (r *TrackImageRepository) generateQuery(ctx context.Context) *gorm.DB {
 		Model(&gormModel.TrackImage{})
 }
 
-func (r *TrackImageRepository) FindLatest(ctx context.Context, limit int) ([]gormModel.TrackImage, error) {
+func (r *TrackImageRepository) FindLatest(ctx context.Context, limit int, offset int) ([]gormModel.TrackImage, error) {
 	var tracks []gormModel.TrackImage
 
 	q := r.generateQuery(ctx).
 		Order("created_at DESC").
-		Limit(limit)
+		Limit(limit).
+		Offset(offset)
 
 	tx := q.Find(&tracks)
 
