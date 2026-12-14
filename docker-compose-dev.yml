@@ -1,5 +1,3 @@
-version: "3"
-
 services:
   th-gql-web:
     build: docker/web/dev
