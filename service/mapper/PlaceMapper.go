@@ -4,6 +4,7 @@ import (
 	gormModel "github.com/trackhub/api/gorm/model"
 	"github.com/trackhub/api/graph/model"
 	graphModel "github.com/trackhub/api/graph/model"
+	localeService "github.com/trackhub/api/service/locale"
 	placeService "github.com/trackhub/api/service/place"
 )
 
@@ -22,7 +23,7 @@ func (m *PlaceMapper) GormToGraph(p *gormModel.Place, locale *model.Locale) *gra
 		ID:          p.ID,
 		SlugOrID:    p.SlugOrId(),
 		Slug:        p.Slug,
-		Name:        &p.NameEn, // @TODO localize
+		Name:        localeService.PlaceName(p, locale),
 		Description: &p.DescriptionEn,
 		Attraction:  p.IsAttraction,
 		Icon:        icon,
