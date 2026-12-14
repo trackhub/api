@@ -13,6 +13,8 @@ If you modify schema files or database models, you must automatically regenerate
 
 `/docker-compose-prod.yml` is intentionally not present.
 
+The `trackhub-api-web` image is built from `docker/web/Dockerfile`.
+
 ## 3. Step-by-Step Task Execution Protocol
 Whenever the user asks you to add or modify a feature:
 1. Locate the correct core definition file (`schema.graphqls` or `gorm/model/`).
