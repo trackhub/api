@@ -62,6 +62,7 @@ type TrackImage struct {
 	ID       string `json:"id"`
 	TrackID  string `json:"trackId"`
 	Filepath string `json:"filepath"`
+	Track    *Track `json:"track"`
 }
 
 type TrackListResult struct {

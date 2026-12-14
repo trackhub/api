@@ -24,6 +24,7 @@ func (r *TrackImageRepository) FindLatest(ctx context.Context, limit int, offset
 	var tracks []gormModel.TrackImage
 
 	q := r.generateQuery(ctx).
+		Preload("Track").
 		Order("created_at DESC").
 		Limit(limit).
 		Offset(offset)

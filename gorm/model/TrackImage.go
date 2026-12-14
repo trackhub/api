@@ -9,6 +9,7 @@ type TrackImage struct {
 	TrackId   string
 	Filepath  string
 	CreatedAt time.Time
+	Track     Track `gorm:"foreignKey:TrackId"`
 }
 
 func (i *TrackImage) TableName() string {

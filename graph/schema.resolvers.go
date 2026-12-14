@@ -90,7 +90,7 @@ func (r *queryResolver) LatestTracks(ctx context.Context, typeArg int, locale *m
 }
 
 // LatestTrackImages is the resolver for the latestTrackImages field.
-func (r *queryResolver) LatestTrackImages(ctx context.Context, limit *int, offset *int) ([]*model.TrackImage, error) {
+func (r *queryResolver) LatestTrackImages(ctx context.Context, limit *int, offset *int, locale *model.Locale) ([]*model.TrackImage, error) {
 	l := 10
 	if limit != nil && *limit > 0 {
 		if *limit > 500 {
@@ -116,6 +116,7 @@ func (r *queryResolver) LatestTrackImages(ctx context.Context, limit *int, offse
 			ID:       gormImage.ID,
 			Filepath: gormImage.Filepath,
 			TrackID:  gormImage.TrackId,
+			Track:    mapper.GormTrackToGraphTrack(gormImage.Track, locale),
 		})
 	}
 
