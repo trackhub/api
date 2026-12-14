@@ -8,8 +8,8 @@ RUN ln -s /usr/local/go/bin/go /usr/local/bin/ && \
     ln -s /usr/local/go/bin/gofmt /usr/local/bin/
 
 RUN adduser app && \
-    mkdir -p /home/app/go/pkg/mod /home/app/.cache/go-build && \
-    chown -R app:app /home/app/go /home/app/.cache
+    mkdir -p /home/app/.cache/go-build && \
+    chown -R app:app /home/app/.cache
 
 USER app
 

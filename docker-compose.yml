@@ -6,7 +6,7 @@ services:
     user: "0:0"
     volumes:
       - ./:/app
-      - go_mod_cache:/home/app/go/pkg/mod
+      - go_mod_cache:/go/pkg/mod
     environment:
       - WEB_UID=${WEB_UID}
 # Later we will move the sql container in this project
