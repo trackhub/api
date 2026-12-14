@@ -71,7 +71,7 @@ type ComplexityRoot struct {
 	}
 
 	Query struct {
-		LatestTrackImages   func(childComplexity int) int
+		LatestTrackImages   func(childComplexity int, limit *int, offset *int) int
 		LatestTracks        func(childComplexity int, typeArg int, locale *model.Locale) int
 		ListPlaces          func(childComplexity int, skipPlaces []string, neLat float64, swLat float64, neLon float64, swLon float64, locale *model.Locale) int
 		ListPlacesNearTrack func(childComplexity int, trackID string, locale *model.Locale) int
@@ -119,7 +119,7 @@ type QueryResolver interface {
 	Track(ctx context.Context, idOrSlug string, locale *model.Locale) (*model.Track, error)
 	ListTracks(ctx context.Context, skipTracks []string, neLat float64, swLat float64, neLon float64, swLon float64, locale *model.Locale) (*model.TrackListResult, error)
 	LatestTracks(ctx context.Context, typeArg int, locale *model.Locale) ([]*model.Track, error)
-	LatestTrackImages(ctx context.Context) ([]*model.TrackImage, error)
+	LatestTrackImages(ctx context.Context, limit *int, offset *int) ([]*model.TrackImage, error)
 	Place(ctx context.Context, idOrSlug string, locale *model.Locale) (*model.Place, error)
 	ListPlaces(ctx context.Context, skipPlaces []string, neLat float64, swLat float64, neLon float64, swLon float64, locale *model.Locale) (*model.PlaceListResult, error)
 	ListPlacesNearTrack(ctx context.Context, trackID string, locale *model.Locale) ([]*model.Place, error)
@@ -279,7 +279,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			break
 		}
 
-		return e.ComplexityRoot.Query.LatestTrackImages(childComplexity), true
+		args, err := ec.field_Query_latestTrackImages_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.LatestTrackImages(childComplexity, args["limit"].(*int), args["offset"].(*int)), true
 	case "Query.latestTracks":
 		if e.ComplexityRoot.Query.LatestTracks == nil {
 			break
@@ -562,7 +567,7 @@ type Query {
 
   latestTracks(type: Int!, locale: Locale): [Track!]!
 
-  latestTrackImages: [TrackImage!]!
+  latestTrackImages(limit: Int, offset: Int): [TrackImage!]!
 
   place(idOrSlug: String!, locale: Locale): Place!
 
@@ -863,6 +868,28 @@ func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs
 		return nil, err
 	}
 	args["name"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_latestTrackImages_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "limit",
+		func(ctx context.Context, v any) (*int, error) {
+			return ec.unmarshalOInt2ᚖint(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["limit"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "offset",
+		func(ctx context.Context, v any) (*int, error) {
+			return ec.unmarshalOInt2ᚖint(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["offset"] = arg1
 	return args, nil
 }
 
@@ -1778,7 +1805,8 @@ func (ec *executionContext) _Query_latestTrackImages(ctx context.Context, field 
 			return ec.fieldContext_Query_latestTrackImages(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return ec.Resolvers.Query().LatestTrackImages(ctx)
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Query().LatestTrackImages(ctx, fc.Args["limit"].(*int), fc.Args["offset"].(*int))
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v []*model.TrackImage) graphql.Marshaler {
@@ -1788,7 +1816,7 @@ func (ec *executionContext) _Query_latestTrackImages(ctx context.Context, field 
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_Query_latestTrackImages(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Query_latestTrackImages(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
 		Field:      field,
@@ -1797,6 +1825,17 @@ func (ec *executionContext) fieldContext_Query_latestTrackImages(_ context.Conte
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return ec.childFields_TrackImage(ctx, field)
 		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_latestTrackImages_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
 	}
 	return fc, nil
 }
@@ -4762,6 +4801,24 @@ func (ec *executionContext) marshalOBoolean2ᚖbool(ctx context.Context, sel ast
 	_ = sel
 	_ = ctx
 	res := graphql.MarshalBoolean(*v)
+	return res
+}
+
+func (ec *executionContext) unmarshalOInt2ᚖint(ctx context.Context, v any) (*int, error) {
+	if v == nil {
+		return nil, nil
+	}
+	res, err := graphql.UnmarshalInt(v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOInt2ᚖint(ctx context.Context, sel ast.SelectionSet, v *int) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	_ = sel
+	_ = ctx
+	res := graphql.MarshalInt(*v)
 	return res
 }
 
