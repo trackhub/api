@@ -3,6 +3,7 @@
 package generated
 
 import (
+	"github.com/trackhub/api/gorm/model"
 	"gorm.io/cli/gorm/field"
 )
 
@@ -12,10 +13,12 @@ var PlaceImage = struct {
 	SendById  field.Number[int]
 	Filepath  field.String
 	CreatedAt field.Time
+	Place     field.Struct[model.Place]
 }{
 	ID:        field.String{}.WithColumn("id"),
 	PlaceId:   field.String{}.WithColumn("place_id"),
 	SendById:  field.Number[int]{}.WithColumn("send_by_id"),
 	Filepath:  field.String{}.WithColumn("filepath"),
 	CreatedAt: field.Time{}.WithColumn("created_at"),
+	Place:     field.Struct[model.Place]{}.WithName("Place"),
 }

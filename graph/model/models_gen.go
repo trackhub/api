@@ -33,6 +33,7 @@ type PlaceImage struct {
 	ID       string `json:"id"`
 	PlaceID  string `json:"placeId"`
 	Filepath string `json:"filepath"`
+	Place    *Place `json:"place"`
 }
 
 type PlaceListResult struct {

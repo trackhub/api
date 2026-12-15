@@ -34,6 +34,7 @@ type PlaceImage {
   id: String!
   placeId: String!
   filepath: String!
+  place: Place!
 }
 
 type Query {
@@ -51,6 +52,8 @@ type Query {
   latestTracks(type: Int!, locale: Locale): [Track!]!
 
   latestTrackImages(limit: Int, offset: Int, locale: Locale): [TrackImage!]!
+
+  latestPlaceImages(limit: Int, offset: Int, locale: Locale): [PlaceImage!]!
 
   place(idOrSlug: String!, locale: Locale): Place!
 
