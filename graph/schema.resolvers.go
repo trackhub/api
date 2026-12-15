@@ -123,6 +123,39 @@ func (r *queryResolver) LatestTrackImages(ctx context.Context, limit *int, offse
 	return images, nil
 }
 
+// LatestPlaceImages is the resolver for the latestPlaceImages field.
+func (r *queryResolver) LatestPlaceImages(ctx context.Context, limit *int, offset *int, locale *model.Locale) ([]*model.PlaceImage, error) {
+	l := 10
+	if limit != nil && *limit > 0 {
+		if *limit > 500 {
+			return nil, fmt.Errorf("limit cannot exceed 500")
+		}
+		l = *limit
+	}
+	o := 0
+	if offset != nil && *offset > 0 {
+		o = *offset
+	}
+
+	images := make([]*model.PlaceImage, 0, l)
+
+	gormImages, err := r.PlaceImageRepository().FindLatest(ctx, l, o)
+	if err != nil {
+		return nil, err
+	}
+
+	for _, gormImage := range gormImages {
+		images = append(images, &model.PlaceImage{
+			ID:       gormImage.ID,
+			Filepath: gormImage.Filepath,
+			PlaceID:  gormImage.PlaceId,
+			Place:    r.PlaceMapper().GormToGraph(&gormImage.Place, locale),
+		})
+	}
+
+	return images, nil
+}
+
 // Place is the resolver for the place field.
 func (r *queryResolver) Place(ctx context.Context, idOrSlug string, locale *model.Locale) (*model.Place, error) {
 	place, err := r.PlaceRepository().GetBySlugOrId(ctx, idOrSlug)

@@ -8,6 +8,7 @@ type PlaceImage struct {
 	SendById  int
 	Filepath  string
 	CreatedAt time.Time
+	Place     Place `gorm:"foreignKey:PlaceId"`
 }
 
 func (PlaceImage) TableName() string {

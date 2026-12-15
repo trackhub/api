@@ -38,6 +38,10 @@ func (r Resolver) TrackImageRepository() *repository.TrackImageRepository {
 	return repository.NewTrackImageRepository(r.DB)
 }
 
+func (r Resolver) PlaceImageRepository() *repository.PlaceImageRepository {
+	return repository.NewPlaceImageRepository(r.DB)
+}
+
 func (r Resolver) PlaceMapper() *mapper.PlaceMapper {
 	return &mapper.PlaceMapper{
 		ImageDetector: r.PlaceImageDetector(),

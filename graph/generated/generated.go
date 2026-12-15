@@ -57,6 +57,7 @@ type ComplexityRoot struct {
 	PlaceImage struct {
 		Filepath func(childComplexity int) int
 		ID       func(childComplexity int) int
+		Place    func(childComplexity int) int
 		PlaceID  func(childComplexity int) int
 	}
 
@@ -71,6 +72,7 @@ type ComplexityRoot struct {
 	}
 
 	Query struct {
+		LatestPlaceImages   func(childComplexity int, limit *int, offset *int, locale *model.Locale) int
 		LatestTrackImages   func(childComplexity int, limit *int, offset *int, locale *model.Locale) int
 		LatestTracks        func(childComplexity int, typeArg int, locale *model.Locale) int
 		ListPlaces          func(childComplexity int, skipPlaces []string, neLat float64, swLat float64, neLon float64, swLon float64, locale *model.Locale) int
@@ -121,6 +123,7 @@ type QueryResolver interface {
 	ListTracks(ctx context.Context, skipTracks []string, neLat float64, swLat float64, neLon float64, swLon float64, locale *model.Locale) (*model.TrackListResult, error)
 	LatestTracks(ctx context.Context, typeArg int, locale *model.Locale) ([]*model.Track, error)
 	LatestTrackImages(ctx context.Context, limit *int, offset *int, locale *model.Locale) ([]*model.TrackImage, error)
+	LatestPlaceImages(ctx context.Context, limit *int, offset *int, locale *model.Locale) ([]*model.PlaceImage, error)
 	Place(ctx context.Context, idOrSlug string, locale *model.Locale) (*model.Place, error)
 	ListPlaces(ctx context.Context, skipPlaces []string, neLat float64, swLat float64, neLon float64, swLon float64, locale *model.Locale) (*model.PlaceListResult, error)
 	ListPlacesNearTrack(ctx context.Context, trackID string, locale *model.Locale) ([]*model.Place, error)
@@ -242,6 +245,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.PlaceImage.ID(childComplexity), true
+	case "PlaceImage.place":
+		if e.ComplexityRoot.PlaceImage.Place == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PlaceImage.Place(childComplexity), true
 	case "PlaceImage.placeId":
 		if e.ComplexityRoot.PlaceImage.PlaceID == nil {
 			break
@@ -275,6 +284,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.Point.Lng(childComplexity), true
 
+	case "Query.latestPlaceImages":
+		if e.ComplexityRoot.Query.LatestPlaceImages == nil {
+			break
+		}
+
+		args, err := ec.field_Query_latestPlaceImages_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.LatestPlaceImages(childComplexity, args["limit"].(*int), args["offset"].(*int), args["locale"].(*model.Locale)), true
 	case "Query.latestTrackImages":
 		if e.ComplexityRoot.Query.LatestTrackImages == nil {
 			break
@@ -559,6 +579,7 @@ type PlaceImage {
   id: String!
   placeId: String!
   filepath: String!
+  place: Place!
 }
 
 type Query {
@@ -576,6 +597,8 @@ type Query {
   latestTracks(type: Int!, locale: Locale): [Track!]!
 
   latestTrackImages(limit: Int, offset: Int, locale: Locale): [TrackImage!]!
+
+  latestPlaceImages(limit: Int, offset: Int, locale: Locale): [PlaceImage!]!
 
   place(idOrSlug: String!, locale: Locale): Place!
 
@@ -675,6 +698,8 @@ func (ec *executionContext) childFields_PlaceImage(ctx context.Context, field gr
 		return ec.fieldContext_PlaceImage_placeId(ctx, field)
 	case "filepath":
 		return ec.fieldContext_PlaceImage_filepath(ctx, field)
+	case "place":
+		return ec.fieldContext_PlaceImage_place(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type PlaceImage", field.Name)
 }
@@ -878,6 +903,36 @@ func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs
 		return nil, err
 	}
 	args["name"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_latestPlaceImages_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "limit",
+		func(ctx context.Context, v any) (*int, error) {
+			return ec.unmarshalOInt2ᚖint(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["limit"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "offset",
+		func(ctx context.Context, v any) (*int, error) {
+			return ec.unmarshalOInt2ᚖint(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["offset"] = arg1
+	arg2, err := graphql.ProcessArgField(ctx, rawArgs, "locale",
+		func(ctx context.Context, v any) (*model.Locale, error) {
+			return ec.unmarshalOLocale2ᚖgithubᚗcomᚋtrackhubᚋapiᚋgraphᚋmodelᚐLocale(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["locale"] = arg2
 	return args, nil
 }
 
@@ -1581,6 +1636,38 @@ func (ec *executionContext) fieldContext_PlaceImage_filepath(_ context.Context, 
 	return graphql.NewScalarFieldContext("PlaceImage", field, false, false, "String")
 }
 
+func (ec *executionContext) _PlaceImage_place(ctx context.Context, field graphql.CollectedField, obj *model.PlaceImage) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_PlaceImage_place(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Place, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Place) graphql.Marshaler {
+			return ec.marshalNPlace2ᚖgithubᚗcomᚋtrackhubᚋapiᚋgraphᚋmodelᚐPlace(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_PlaceImage_place(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "PlaceImage",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Place(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _PlaceListResult_places(ctx context.Context, field graphql.CollectedField, obj *model.PlaceListResult) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -1852,6 +1939,50 @@ func (ec *executionContext) fieldContext_Query_latestTrackImages(ctx context.Con
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
 	if fc.Args, err = ec.field_Query_latestTrackImages_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_latestPlaceImages(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_latestPlaceImages(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Query().LatestPlaceImages(ctx, fc.Args["limit"].(*int), fc.Args["offset"].(*int), fc.Args["locale"].(*model.Locale))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.PlaceImage) graphql.Marshaler {
+			return ec.marshalNPlaceImage2ᚕᚖgithubᚗcomᚋtrackhubᚋapiᚋgraphᚋmodelᚐPlaceImageᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_latestPlaceImages(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_PlaceImage(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_latestPlaceImages_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
@@ -3712,6 +3843,11 @@ func (ec *executionContext) _PlaceImage(ctx context.Context, sel ast.SelectionSe
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "place":
+			out.Values[i] = ec._PlaceImage_place(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -3847,6 +3983,12 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 				true, true,
 				func(ctx context.Context) graphql.Marshaler {
 					return ec._Query_latestTrackImages(ctx, field)
+				})
+		case "latestPlaceImages":
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_latestPlaceImages(ctx, field)
 				})
 		case "place":
 			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
