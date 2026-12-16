@@ -6,6 +6,8 @@ type Track struct {
 	ID                string `gorm:"type:uuid;primaryKey"`
 	NameEn            *string
 	NameBg            *string
+	DescriptionEn     *string
+	DescriptionBg     *string
 	Slug              *string
 	Type              int
 	PointNorthEastLat float64

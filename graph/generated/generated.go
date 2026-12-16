@@ -83,6 +83,7 @@ type ComplexityRoot struct {
 	}
 
 	Track struct {
+		Description     func(childComplexity int) int
 		ID              func(childComplexity int) int
 		Name            func(childComplexity int) int
 		OptimizedPoints func(childComplexity int) int
@@ -373,6 +374,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.Query.Track(childComplexity, args["idOrSlug"].(string), args["locale"].(*model.Locale)), true
 
+	case "Track.description":
+		if e.ComplexityRoot.Track.Description == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Track.Description(childComplexity), true
 	case "Track.id":
 		if e.ComplexityRoot.Track.ID == nil {
 			break
@@ -634,6 +641,7 @@ type Place {
 type Track {
   id: String!
   name: String
+  description: String
   slugOrId: String!
   points: [Point!]
   type: Int!
@@ -730,6 +738,8 @@ func (ec *executionContext) childFields_Track(ctx context.Context, field graphql
 		return ec.fieldContext_Track_id(ctx, field)
 	case "name":
 		return ec.fieldContext_Track_name(ctx, field)
+	case "description":
+		return ec.fieldContext_Track_description(ctx, field)
 	case "slugOrId":
 		return ec.fieldContext_Track_slugOrId(ctx, field)
 	case "points":
@@ -2240,6 +2250,29 @@ func (ec *executionContext) _Track_name(ctx context.Context, field graphql.Colle
 	)
 }
 func (ec *executionContext) fieldContext_Track_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Track", field, false, false, "String")
+}
+
+func (ec *executionContext) _Track_description(ctx context.Context, field graphql.CollectedField, obj *model.Track) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Track_description(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Description, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Track_description(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("Track", field, false, false, "String")
 }
 
@@ -4057,6 +4090,11 @@ func (ec *executionContext) _Track(ctx context.Context, sel ast.SelectionSet, ob
 			}
 		case "name":
 			out.Values[i] = ec._Track_name(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "description":
+			out.Values[i] = ec._Track_description(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}

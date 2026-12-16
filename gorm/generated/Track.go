@@ -11,6 +11,8 @@ var Track = struct {
 	ID                field.String
 	NameEn            field.String
 	NameBg            field.String
+	DescriptionEn     field.String
+	DescriptionBg     field.String
 	Slug              field.String
 	Type              field.Number[int]
 	PointNorthEastLat field.Number[float64]
@@ -23,6 +25,8 @@ var Track = struct {
 	ID:                field.String{}.WithColumn("id"),
 	NameEn:            field.String{}.WithColumn("name_en"),
 	NameBg:            field.String{}.WithColumn("name_bg"),
+	DescriptionEn:     field.String{}.WithColumn("description_en"),
+	DescriptionBg:     field.String{}.WithColumn("description_bg"),
 	Slug:              field.String{}.WithColumn("slug"),
 	Type:              field.Number[int]{}.WithColumn("type"),
 	PointNorthEastLat: field.Number[float64]{}.WithColumn("point_north_east_lat"),

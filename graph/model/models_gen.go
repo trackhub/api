@@ -52,6 +52,7 @@ type Query struct {
 type Track struct {
 	ID              string          `json:"id"`
 	Name            *string         `json:"name,omitempty"`
+	Description     *string         `json:"description,omitempty"`
 	SlugOrID        string          `json:"slugOrId"`
 	Points          []*Point        `json:"points,omitempty"`
 	Type            int             `json:"type"`
