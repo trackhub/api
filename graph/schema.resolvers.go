@@ -244,6 +244,38 @@ func (r *queryResolver) ListPlacesNearTrack(ctx context.Context, trackID string,
 	return places, nil
 }
 
+// Places is the resolver for the places field.
+func (r *queryResolver) Places(ctx context.Context, limit *int, offset *int, order *model.PlaceOrder, locale *model.Locale) (*model.PlacesResult, error) {
+	resultsLimit := 10
+	if limit != nil {
+		resultsLimit = *limit
+	}
+
+	orderBy := "created_at DESC"
+	if order != nil {
+		switch *order {
+		case model.PlaceOrderCreatedAtDesc:
+			orderBy = "created_at DESC"
+		}
+	}
+
+	gormPlaces, totalItems, err := r.PlaceRepository().FindAll(ctx, resultsLimit, offset, orderBy)
+	if err != nil {
+		log.Println("Unable to fetch places", err)
+		return nil, errors.New("Unable to fetch places")
+	}
+
+	places := make([]*model.Place, 0, len(gormPlaces))
+	for _, gormPlace := range gormPlaces {
+		places = append(places, r.PlaceMapper().GormToGraph(&gormPlace, locale))
+	}
+
+	return &model.PlacesResult{
+		Places:     places,
+		TotalItems: int(totalItems),
+	}, nil
+}
+
 // Query returns generated.QueryResolver implementation.
 func (r *Resolver) Query() generated.QueryResolver { return &queryResolver{r} }
 

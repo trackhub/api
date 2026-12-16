@@ -71,3 +71,32 @@ func (r *PlaceRepository) FindAllPublicNotInId(ctx context.Context, ids []string
 
 	return places, tx.Error
 }
+
+func (r *PlaceRepository) FindAll(ctx context.Context, limit int, offset *int, orderBy string) ([]gormModel.Place, int64, error) {
+	var places []gormModel.Place
+	var totalItems int64
+
+	q := r.db.WithContext(ctx).Model(&gormModel.Place{})
+
+	if err := q.Count(&totalItems).Error; err != nil {
+		return nil, 0, err
+	}
+
+	if orderBy == "" {
+		orderBy = "id DESC"
+	}
+	q = q.Preload("Images").Order(orderBy)
+
+	if limit > 0 {
+		q = q.Limit(limit)
+	}
+	if offset != nil && *offset >= 0 {
+		q = q.Offset(*offset)
+	}
+
+	if err := q.Find(&places).Error; err != nil {
+		return nil, 0, err
+	}
+
+	return places, totalItems, nil
+}

@@ -1,5 +1,7 @@
 package model
 
+import "time"
+
 const PLACE_TYPE_GENERIC = 0
 const PLACE_TYPE_DRINKING_FOUNTAIN = 1
 const PLACE_TYPE_RESTAURANT = 2
@@ -14,6 +16,7 @@ type Place struct {
 	Lng           float64
 	Type          int16
 	IsAttraction  bool
+	CreatedAt     time.Time
 	Images        []PlaceImage `gorm:"foreignKey:PlaceId"`
 }
 
