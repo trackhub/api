@@ -26,6 +26,7 @@ type Place struct {
 	Icon        *string       `json:"icon,omitempty"`
 	Lat         float64       `json:"lat"`
 	Lng         float64       `json:"lng"`
+	CreatedAt   string        `json:"createdAt"`
 	Images      []*PlaceImage `json:"images"`
 }
 
@@ -39,6 +40,11 @@ type PlaceImage struct {
 type PlaceListResult struct {
 	Places []*Place `json:"places"`
 	Status int      `json:"status"`
+}
+
+type PlacesResult struct {
+	Places     []*Place `json:"places"`
+	TotalItems int      `json:"totalItems"`
 }
 
 type Point struct {
@@ -136,6 +142,59 @@ func (e *Locale) UnmarshalJSON(b []byte) error {
 }
 
 func (e Locale) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type PlaceOrder string
+
+const (
+	PlaceOrderCreatedAtDesc PlaceOrder = "CREATED_AT_DESC"
+)
+
+var AllPlaceOrder = []PlaceOrder{
+	PlaceOrderCreatedAtDesc,
+}
+
+func (e PlaceOrder) IsValid() bool {
+	switch e {
+	case PlaceOrderCreatedAtDesc:
+		return true
+	}
+	return false
+}
+
+func (e PlaceOrder) String() string {
+	return string(e)
+}
+
+func (e *PlaceOrder) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = PlaceOrder(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid PlaceOrder", str)
+	}
+	return nil
+}
+
+func (e PlaceOrder) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *PlaceOrder) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e PlaceOrder) MarshalJSON() ([]byte, error) {
 	var buf bytes.Buffer
 	e.MarshalGQL(&buf)
 	return buf.Bytes(), nil

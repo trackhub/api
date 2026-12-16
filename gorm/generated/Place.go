@@ -17,6 +17,7 @@ var Place = struct {
 	Lng           field.Number[float64]
 	Type          field.Number[int16]
 	IsAttraction  field.Bool
+	CreatedAt     field.Time
 	Images        field.Slice[model.PlaceImage]
 }{
 	ID:            field.String{}.WithColumn("id"),
@@ -28,5 +29,6 @@ var Place = struct {
 	Lng:           field.Number[float64]{}.WithColumn("lng"),
 	Type:          field.Number[int16]{}.WithColumn("type"),
 	IsAttraction:  field.Bool{}.WithColumn("is_attraction"),
+	CreatedAt:     field.Time{}.WithColumn("created_at"),
 	Images:        field.Slice[model.PlaceImage]{}.WithName("Images"),
 }

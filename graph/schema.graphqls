@@ -7,6 +7,10 @@ enum Locale {
   bg
 }
 
+enum PlaceOrder {
+  CREATED_AT_DESC
+}
+
 type User {
   id: ID!
   name: String!
@@ -66,10 +70,26 @@ type Query {
     locale: Locale
   ): PlaceListResult!
 
+  placesMap(
+    skipPlaces: [String!]
+    neLat: Float!
+    swLat: Float!
+    neLon: Float!
+    swLon: Float!
+    locale: Locale
+  ): PlaceListResult!
+
   listPlacesNearTrack(
     trackId: String!
     locale: Locale
   ): [Place!]
+
+  places(
+    limit: Int
+    offset: Int
+    order: PlaceOrder
+    locale: Locale
+  ): PlacesResult!
 }
 
 type Place {
@@ -83,6 +103,7 @@ type Place {
   icon: String
   lat: Float!
   lng: Float!
+  createdAt: String!
   images: [PlaceImage!]!
 }
 
@@ -109,6 +130,11 @@ type TrackVersion {
 type PlaceListResult {
   places: [Place!]!
   status: Int!
+}
+
+type PlacesResult {
+  places: [Place!]!
+  totalItems: Int!
 }
 
 type TrackListResult {
