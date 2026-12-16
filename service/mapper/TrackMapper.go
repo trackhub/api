@@ -9,12 +9,17 @@ import (
 
 func GormTrackToGraphTrack(t gormModel.Track, locale *model.Locale) *graphModel.Track {
 	track := &graphModel.Track{
-		ID:          t.ID,
-		SlugOrID:    t.SlugOrId(),
-		Name:        localeService.TrackName(t, locale),
-		Description: localeService.TrackDescription(t, locale),
-		Type:        t.Type,
-		Versions:    make([]*graphModel.TrackVersion, 0),
+		ID:                t.ID,
+		Slug:              t.Slug,
+		SlugOrID:          t.SlugOrId(),
+		Name:              localeService.TrackName(t, locale),
+		Description:       localeService.TrackDescription(t, locale),
+		Type:              t.Type,
+		PointNorthEastLat: t.PointNorthEastLat,
+		PointSouthWestLat: t.PointSouthWestLat,
+		PointNorthEastLng: t.PointNorthEastLng,
+		PointSouthWestLng: t.PointSouthWestLng,
+		Versions:          make([]*graphModel.TrackVersion, 0),
 	}
 
 	for _, trackVersion := range t.TrackVersions {

@@ -90,9 +90,14 @@ type Track {
   id: String!
   name: String
   description: String
+  slug: String
   slugOrId: String!
   points: [Point!]
   type: Int!
+  pointNorthEastLat: Float!
+  pointSouthWestLat: Float!
+  pointNorthEastLng: Float!
+  pointSouthWestLng: Float!
   versions: [TrackVersion!]
   optimizedPoints: [[Point!]]
 }

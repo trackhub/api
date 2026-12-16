@@ -83,14 +83,19 @@ type ComplexityRoot struct {
 	}
 
 	Track struct {
-		Description     func(childComplexity int) int
-		ID              func(childComplexity int) int
-		Name            func(childComplexity int) int
-		OptimizedPoints func(childComplexity int) int
-		Points          func(childComplexity int) int
-		SlugOrID        func(childComplexity int) int
-		Type            func(childComplexity int) int
-		Versions        func(childComplexity int) int
+		Description       func(childComplexity int) int
+		ID                func(childComplexity int) int
+		Name              func(childComplexity int) int
+		OptimizedPoints   func(childComplexity int) int
+		PointNorthEastLat func(childComplexity int) int
+		PointNorthEastLng func(childComplexity int) int
+		PointSouthWestLat func(childComplexity int) int
+		PointSouthWestLng func(childComplexity int) int
+		Points            func(childComplexity int) int
+		Slug              func(childComplexity int) int
+		SlugOrID          func(childComplexity int) int
+		Type              func(childComplexity int) int
+		Versions          func(childComplexity int) int
 	}
 
 	TrackImage struct {
@@ -398,12 +403,42 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Track.OptimizedPoints(childComplexity), true
+	case "Track.pointNorthEastLat":
+		if e.ComplexityRoot.Track.PointNorthEastLat == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Track.PointNorthEastLat(childComplexity), true
+	case "Track.pointNorthEastLng":
+		if e.ComplexityRoot.Track.PointNorthEastLng == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Track.PointNorthEastLng(childComplexity), true
+	case "Track.pointSouthWestLat":
+		if e.ComplexityRoot.Track.PointSouthWestLat == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Track.PointSouthWestLat(childComplexity), true
+	case "Track.pointSouthWestLng":
+		if e.ComplexityRoot.Track.PointSouthWestLng == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Track.PointSouthWestLng(childComplexity), true
 	case "Track.points":
 		if e.ComplexityRoot.Track.Points == nil {
 			break
 		}
 
 		return e.ComplexityRoot.Track.Points(childComplexity), true
+	case "Track.slug":
+		if e.ComplexityRoot.Track.Slug == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Track.Slug(childComplexity), true
 	case "Track.slugOrId":
 		if e.ComplexityRoot.Track.SlugOrID == nil {
 			break
@@ -642,9 +677,14 @@ type Track {
   id: String!
   name: String
   description: String
+  slug: String
   slugOrId: String!
   points: [Point!]
   type: Int!
+  pointNorthEastLat: Float!
+  pointSouthWestLat: Float!
+  pointNorthEastLng: Float!
+  pointSouthWestLng: Float!
   versions: [TrackVersion!]
   optimizedPoints: [[Point!]]
 }
@@ -740,12 +780,22 @@ func (ec *executionContext) childFields_Track(ctx context.Context, field graphql
 		return ec.fieldContext_Track_name(ctx, field)
 	case "description":
 		return ec.fieldContext_Track_description(ctx, field)
+	case "slug":
+		return ec.fieldContext_Track_slug(ctx, field)
 	case "slugOrId":
 		return ec.fieldContext_Track_slugOrId(ctx, field)
 	case "points":
 		return ec.fieldContext_Track_points(ctx, field)
 	case "type":
 		return ec.fieldContext_Track_type(ctx, field)
+	case "pointNorthEastLat":
+		return ec.fieldContext_Track_pointNorthEastLat(ctx, field)
+	case "pointSouthWestLat":
+		return ec.fieldContext_Track_pointSouthWestLat(ctx, field)
+	case "pointNorthEastLng":
+		return ec.fieldContext_Track_pointNorthEastLng(ctx, field)
+	case "pointSouthWestLng":
+		return ec.fieldContext_Track_pointSouthWestLng(ctx, field)
 	case "versions":
 		return ec.fieldContext_Track_versions(ctx, field)
 	case "optimizedPoints":
@@ -2276,6 +2326,29 @@ func (ec *executionContext) fieldContext_Track_description(_ context.Context, fi
 	return graphql.NewScalarFieldContext("Track", field, false, false, "String")
 }
 
+func (ec *executionContext) _Track_slug(ctx context.Context, field graphql.CollectedField, obj *model.Track) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Track_slug(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Slug, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Track_slug(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Track", field, false, false, "String")
+}
+
 func (ec *executionContext) _Track_slugOrId(ctx context.Context, field graphql.CollectedField, obj *model.Track) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -2352,6 +2425,98 @@ func (ec *executionContext) _Track_type(ctx context.Context, field graphql.Colle
 }
 func (ec *executionContext) fieldContext_Track_type(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("Track", field, false, false, "Int")
+}
+
+func (ec *executionContext) _Track_pointNorthEastLat(ctx context.Context, field graphql.CollectedField, obj *model.Track) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Track_pointNorthEastLat(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PointNorthEastLat, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Track_pointNorthEastLat(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Track", field, false, false, "Float")
+}
+
+func (ec *executionContext) _Track_pointSouthWestLat(ctx context.Context, field graphql.CollectedField, obj *model.Track) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Track_pointSouthWestLat(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PointSouthWestLat, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Track_pointSouthWestLat(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Track", field, false, false, "Float")
+}
+
+func (ec *executionContext) _Track_pointNorthEastLng(ctx context.Context, field graphql.CollectedField, obj *model.Track) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Track_pointNorthEastLng(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PointNorthEastLng, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Track_pointNorthEastLng(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Track", field, false, false, "Float")
+}
+
+func (ec *executionContext) _Track_pointSouthWestLng(ctx context.Context, field graphql.CollectedField, obj *model.Track) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Track_pointSouthWestLng(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PointSouthWestLng, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Track_pointSouthWestLng(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Track", field, false, false, "Float")
 }
 
 func (ec *executionContext) _Track_versions(ctx context.Context, field graphql.CollectedField, obj *model.Track) (ret graphql.Marshaler) {
@@ -4098,6 +4263,11 @@ func (ec *executionContext) _Track(ctx context.Context, sel ast.SelectionSet, ob
 			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
+		case "slug":
+			out.Values[i] = ec._Track_slug(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "slugOrId":
 			out.Values[i] = ec._Track_slugOrId(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -4110,6 +4280,26 @@ func (ec *executionContext) _Track(ctx context.Context, sel ast.SelectionSet, ob
 			}
 		case "type":
 			out.Values[i] = ec._Track_type(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "pointNorthEastLat":
+			out.Values[i] = ec._Track_pointNorthEastLat(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "pointSouthWestLat":
+			out.Values[i] = ec._Track_pointSouthWestLat(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "pointNorthEastLng":
+			out.Values[i] = ec._Track_pointNorthEastLng(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "pointSouthWestLng":
+			out.Values[i] = ec._Track_pointSouthWestLng(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
