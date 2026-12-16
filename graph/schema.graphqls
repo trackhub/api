@@ -70,7 +70,7 @@ type Query {
     locale: Locale
   ): PlaceListResult!
 
-  listPlacesMap(
+  placesMap(
     skipPlaces: [String!]
     neLat: Float!
     swLat: Float!
@@ -103,6 +103,7 @@ type Place {
   icon: String
   lat: Float!
   lng: Float!
+  createdAt: String!
   images: [PlaceImage!]!
 }
 

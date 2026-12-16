@@ -1,6 +1,8 @@
 package mapper
 
 import (
+	"time"
+
 	gormModel "github.com/trackhub/api/gorm/model"
 	"github.com/trackhub/api/graph/model"
 	graphModel "github.com/trackhub/api/graph/model"
@@ -29,6 +31,7 @@ func (m *PlaceMapper) GormToGraph(p *gormModel.Place, locale *model.Locale) *gra
 		Icon:        icon,
 		Lat:         p.Lat,
 		Lng:         p.Lng,
+		CreatedAt:   p.CreatedAt.Format(time.RFC3339),
 		Images:      make([]*model.PlaceImage, 0, len(p.Images)),
 	}
 	for _, image := range p.Images {

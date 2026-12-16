@@ -26,6 +26,7 @@ type Place struct {
 	Icon        *string       `json:"icon,omitempty"`
 	Lat         float64       `json:"lat"`
 	Lng         float64       `json:"lng"`
+	CreatedAt   string        `json:"createdAt"`
 	Images      []*PlaceImage `json:"images"`
 }
 

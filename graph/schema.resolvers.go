@@ -169,11 +169,11 @@ func (r *queryResolver) Place(ctx context.Context, idOrSlug string, locale *mode
 
 // ListPlaces is the resolver for the listPlaces field.
 func (r *queryResolver) ListPlaces(ctx context.Context, skipPlaces []string, neLat float64, swLat float64, neLon float64, swLon float64, locale *model.Locale) (*model.PlaceListResult, error) {
-	return r.ListPlacesMap(ctx, skipPlaces, neLat, swLat, neLon, swLon, locale)
+	return r.PlacesMap(ctx, skipPlaces, neLat, swLat, neLon, swLon, locale)
 }
 
-// ListPlacesMap is the resolver for the listPlacesMap field.
-func (r *queryResolver) ListPlacesMap(ctx context.Context, skipPlaces []string, neLat float64, swLat float64, neLon float64, swLon float64, locale *model.Locale) (*model.PlaceListResult, error) {
+// PlacesMap is the resolver for the placesMap field.
+func (r *queryResolver) PlacesMap(ctx context.Context, skipPlaces []string, neLat float64, swLat float64, neLon float64, swLon float64, locale *model.Locale) (*model.PlaceListResult, error) {
 	result := &model.PlaceListResult{}
 
 	const queryLimit = 100
