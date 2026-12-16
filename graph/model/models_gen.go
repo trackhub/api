@@ -50,14 +50,19 @@ type Query struct {
 }
 
 type Track struct {
-	ID              string          `json:"id"`
-	Name            *string         `json:"name,omitempty"`
-	Description     *string         `json:"description,omitempty"`
-	SlugOrID        string          `json:"slugOrId"`
-	Points          []*Point        `json:"points,omitempty"`
-	Type            int             `json:"type"`
-	Versions        []*TrackVersion `json:"versions,omitempty"`
-	OptimizedPoints [][]*Point      `json:"optimizedPoints,omitempty"`
+	ID                string          `json:"id"`
+	Name              *string         `json:"name,omitempty"`
+	Description       *string         `json:"description,omitempty"`
+	Slug              *string         `json:"slug,omitempty"`
+	SlugOrID          string          `json:"slugOrId"`
+	Points            []*Point        `json:"points,omitempty"`
+	Type              int             `json:"type"`
+	PointNorthEastLat float64         `json:"pointNorthEastLat"`
+	PointSouthWestLat float64         `json:"pointSouthWestLat"`
+	PointNorthEastLng float64         `json:"pointNorthEastLng"`
+	PointSouthWestLng float64         `json:"pointSouthWestLng"`
+	Versions          []*TrackVersion `json:"versions,omitempty"`
+	OptimizedPoints   [][]*Point      `json:"optimizedPoints,omitempty"`
 }
 
 type TrackImage struct {
