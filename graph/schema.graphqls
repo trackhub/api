@@ -66,6 +66,15 @@ type Query {
     locale: Locale
   ): PlaceListResult!
 
+  listPlacesMap(
+    skipPlaces: [String!]
+    neLat: Float!
+    swLat: Float!
+    neLon: Float!
+    swLon: Float!
+    locale: Locale
+  ): PlaceListResult!
+
   listPlacesNearTrack(
     trackId: String!
     locale: Locale
