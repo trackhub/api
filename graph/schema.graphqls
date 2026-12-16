@@ -89,6 +89,7 @@ type Place {
 type Track {
   id: String!
   name: String
+  description: String
   slugOrId: String!
   points: [Point!]
   type: Int!
