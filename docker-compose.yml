@@ -1,11 +1,12 @@
 services:
   th-gql-web:
     restart: unless-stopped
-    build: docker/web/prod
+    build:
+      context: .
+      dockerfile: docker/web/prod/Dockerfile
     userns_mode: keep-id
     user: "0:0"
     volumes:
-      - ./:/app
       - go_mod_cache:/go/pkg/mod
     environment:
       - WEB_UID=${WEB_UID}
