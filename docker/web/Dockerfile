@@ -9,6 +9,8 @@ RUN ln -s /usr/local/go/bin/go /usr/local/bin/ && \
 
 RUN adduser app
 
+RUN mkdir -p /app && chown app:app /app
+
 USER app
 
 ENV PATH="usr/local/go/bin/:${PATH}"
